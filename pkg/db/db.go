@@ -15,24 +15,33 @@ CREATE TABLE IF NOT EXISTS scheduler (
 	repeat VARCHAR(128) NOT NULL DEFAULT ''
 );`
 
-var DB *sql.DB
+type Store struct {
+	db *sql.DB
+}
 
-func Init(dbFile string) error {
+func NewStore(dbFile string) (*Store, error) {
 	db, err := sql.Open("sqlite", dbFile)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	if err = db.Ping(); err != nil {
-		return err
+		db.Close()
+		return nil, err
 	}
 
 	if _, err = db.Exec(tableSchema); err != nil {
-		return err
+		db.Close()
+		return nil, err
 	}
 
-	_, _ = db.Exec("CREATE INDEX IF NOT EXISTS idx_scheduler_date ON scheduler (date);")
+	if _, err = db.Exec("CREATE INDEX IF NOT EXISTS idx_scheduler_date ON scheduler (date);"); err != nil {
+		db.Close()
+		return nil, err
+	}
 
-	DB = db
-	return nil
+	return &Store{db: db}, nil
+}
+func (s *Store) Close() error {
+	return s.db.Close()
 }

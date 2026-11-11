@@ -1,22 +1,24 @@
 package main
 
 import (
-	"TODO_List/pkg/db"
-	"TODO_List/pkg/server"
 	"log"
 	"os"
+
+	"TODO_List/pkg/db"
+	"TODO_List/pkg/server"
 )
 
 func main() {
-	err := db.Init("scheduler.db")
+	store, err := db.NewStore("scheduler.db")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	defer db.DB.Close()
+	defer store.Close()
 
 	logger := log.New(os.Stdout, "INFO:", log.LstdFlags)
-	serv := server.Server(logger)
-	err = serv.ListenAndServe()
-	logger.Fatal(err)
+	serv := server.Server(logger, store)
+	if err = serv.ListenAndServe(); err != nil {
+		logger.Println(err)
+	}
 }

@@ -1,20 +1,24 @@
 package server
 
 import (
-	"TODO_List/pkg/api"
 	"log"
 	"net/http"
 	"time"
+
+	"TODO_List/pkg/api"
+	"TODO_List/pkg/db"
 )
 
-func Server(l *log.Logger) *http.Server {
+const defaultAddr = ":7540"
+
+func Server(l *log.Logger, store *db.Store) *http.Server {
 	mux := http.NewServeMux()
 	mux.Handle("/", http.FileServer(http.Dir("./web")))
 
-	api.Init(mux)
+	api.Init(mux, store)
 
 	return &http.Server{
-		Addr:         ":7540",
+		Addr:         defaultAddr,
 		Handler:      mux,
 		ErrorLog:     l,
 		ReadTimeout:  10 * time.Second,

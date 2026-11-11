@@ -17,9 +17,9 @@ type Task struct {
 	Repeat  string `json:"repeat,omitempty"`
 }
 
-func AddTask(t *Task) (string, error) {
+func (s *Store) AddTask(t *Task) (string, error) {
 	q := "INSERT INTO scheduler (date, title, comment, repeat) VALUES (?, ?, ?, ?);"
-	res, err := DB.Exec(q, t.Date, t.Title, t.Comment, t.Repeat)
+	res, err := s.db.Exec(q, t.Date, t.Title, t.Comment, t.Repeat)
 	if err != nil {
 		return "", err
 	}
@@ -30,9 +30,9 @@ func AddTask(t *Task) (string, error) {
 	return strconv.FormatInt(id, 10), nil
 }
 
-func Tasks(limit int) ([]*Task, error) {
+func (s *Store) Tasks(limit int) ([]*Task, error) {
 	q := "SELECT id, date, title, comment, repeat FROM scheduler ORDER BY date ASC LIMIT ?;"
-	rows, err := DB.Query(q, limit)
+	rows, err := s.db.Query(q, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -51,9 +51,9 @@ func Tasks(limit int) ([]*Task, error) {
 	return list, rows.Err()
 }
 
-func GetTask(id string) (*Task, error) {
+func (s *Store) GetTask(id string) (*Task, error) {
 	q := "SELECT id, date, title, comment, repeat FROM scheduler WHERE id = ?;"
-	row := DB.QueryRow(q, id)
+	row := s.db.QueryRow(q, id)
 
 	var t Task
 	var idInt int64
@@ -68,9 +68,9 @@ func GetTask(id string) (*Task, error) {
 	return &t, nil
 }
 
-func UpdateTask(t *Task) error {
+func (s *Store) UpdateTask(t *Task) error {
 	q := "UPDATE scheduler SET date = ?, title = ?, comment = ?, repeat = ? WHERE id = ?;"
-	res, err := DB.Exec(q, t.Date, t.Title, t.Comment, t.Repeat, t.ID)
+	res, err := s.db.Exec(q, t.Date, t.Title, t.Comment, t.Repeat, t.ID)
 	if err != nil {
 		return err
 	}
@@ -85,9 +85,9 @@ func UpdateTask(t *Task) error {
 	return nil
 }
 
-func DeleteTask(id string) error {
+func (s *Store) DeleteTask(id string) error {
 	q := "DELETE FROM scheduler WHERE id = ?;"
-	res, err := DB.Exec(q, id)
+	res, err := s.db.Exec(q, id)
 	if err != nil {
 		return err
 	}
@@ -102,9 +102,9 @@ func DeleteTask(id string) error {
 	return nil
 }
 
-func UpdateDate(next, id string) error {
+func (s *Store) UpdateDate(next, id string) error {
 	q := "UPDATE scheduler SET date = ? WHERE id = ?;"
-	res, err := DB.Exec(q, next, id)
+	res, err := s.db.Exec(q, next, id)
 	if err != nil {
 		return err
 	}

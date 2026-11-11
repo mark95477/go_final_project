@@ -7,6 +7,7 @@ import (
 	"time"
 )
 
+// NextDate вычисляет следующую дату выполнения задачи по заданному правилу повторения.
 func NextDate(now time.Time, dstart, repeat string) (string, error) {
 	if repeat == "" {
 		return "", fmt.Errorf("repeat rule is empty")
